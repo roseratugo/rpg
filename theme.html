@@ -170,8 +170,8 @@
                 if (data.title) {
                     title.textContent = data.title;
                     artist.textContent = data.artist || 'Unknown Artist';
-                    if (data.artwork) {
-                        cover.src = data.artwork;
+                    if (data.coverUrl) {
+                        cover.src = data.coverUrl;
                     }
                     container.classList.remove('hidden');
                     container.classList.add('visible');
