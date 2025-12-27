@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Now Playing - RPG</title>
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,200..900;1,200..900&display=swap');
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                width: 100vw;
+                height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: transparent;
+            }
+
+            .container {
+                width: 320px;
+                font-family: 'Crimson Pro', serif;
+                position: relative;
+                background: linear-gradient(180deg, rgba(46, 47, 55, 1) 0%, rgba(39, 40, 46, 1) 100%);
+                border: 0.2em solid #27282e;
+            }
+
+            .now-playing-badge {
+                position: absolute;
+                top: -1.1em;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 5;
+                clip-path: inset(-0.15em -2em -0.15em -2em);
+            }
+
+            .hexagon-content {
+                position: relative;
+                z-index: 10;
+                height: 2em;
+                background: linear-gradient(180deg, rgba(81, 79, 87, 1) 0%, rgba(53, 53, 63, 1) 100%);
+                box-shadow:
+                    inset 0 -0.07em 0 #2e2f37,
+                    0 0.225em 0 #27282e,
+                    inset 0 0.05em 0 #706d74,
+                    0 -0.225em 0 #27282e;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 0.5em;
+            }
+
+            .hexagon-content span {
+                background: linear-gradient(180deg, rgba(249, 249, 250, 1) 0%, rgba(192, 190, 194, 1) 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                font-weight: 450;
+                font-size: 0.9em;
+            }
+
+            .hexagon-left,
+            .hexagon-right {
+                width: 1.4em;
+                height: 1.4em;
+                background: linear-gradient(180deg, rgba(81, 79, 87, 1) 0%, rgba(53, 53, 63, 1) 100%);
+                position: absolute;
+                transform: rotate(45deg);
+                transform-origin: 0 0;
+                top: 0;
+                z-index: -1;
+                outline: 0.17em solid #27282e;
+            }
+
+            .hexagon-left {
+                left: 0;
+            }
+
+            .hexagon-right {
+                right: -1.4em;
+            }
+
+            .music-body {
+                display: flex;
+                align-items: center;
+                gap: 1em;
+            }
+
+            .cover {
+                width: 4.5em;
+                height: 4.5em;
+                object-fit: cover;
+                border-right: 0.2em solid #27282e;
+            }
+
+            .music-info {
+                display: flex;
+                flex-direction: column;
+                width: calc(100% - 5.5em);
+                overflow: hidden;
+                padding: 0.8em 0.5em 0.5em 0;
+            }
+
+            .title {
+                font-weight: 700;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                background: linear-gradient(180deg, rgba(229, 196, 140, 1) 0%, rgba(193, 163, 118, 1) 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                font-size: 1em;
+            }
+
+            .artist {
+                font-size: 0.8em;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                background: linear-gradient(180deg, rgba(249, 249, 250, 1) 0%, rgba(192, 190, 194, 1) 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                font-weight: 450;
+                margin-top: 0.1em;
+            }
+
+            .hidden {
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .visible {
+                opacity: 1;
+                transition: opacity 0.3s ease;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container hidden" id="container">
+            <div class="now-playing-badge">
+                <div class="hexagon-left"></div>
+                <div class="hexagon-content">
+                    <span>Now playing</span>
+                </div>
+                <div class="hexagon-right"></div>
+            </div>
+            <div class="music-body">
+                <img class="cover" id="cover" alt="Album cover">
+                <div class="music-info">
+                    <div class="title" id="title"></div>
+                    <div class="artist" id="artist"></div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const container = document.getElementById('container');
+            const cover = document.getElementById('cover');
+            const title = document.getElementById('title');
+            const artist = document.getElementById('artist');
+
+            function updateTrack(data) {
+                if (data.isPlaying && data.title) {
+                    title.textContent = data.title;
+                    artist.textContent = data.artist || 'Unknown Artist';
+                    if (data.artwork) {
+                        cover.src = data.artwork;
+                    }
+                    container.classList.remove('hidden');
+                    container.classList.add('visible');
+                } else {
+                    container.classList.remove('visible');
+                    container.classList.add('hidden');
+                }
+            }
+
+            const eventSource = new EventSource('/api/stream');
+
+            eventSource.addEventListener('track', (event) => {
+                const data = JSON.parse(event.data);
+                updateTrack(data);
+            });
+
+            fetch('/api/now-playing')
+                .then(res => res.json())
+                .then(updateTrack)
+                .catch(console.error);
+        </script>
+    </body>
+</html>

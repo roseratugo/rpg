@@ -1,0 +1,8 @@
+{
+  "name": "@roseratugo/rpg",
+  "version": "1.0.0",
+  "description": "Fantasy RPG-style theme with hexagonal badge and gradient text",
+  "author": "roseratugo",
+  "license": "MIT",
+  "keywords": ["orpheus", "theme", "rpg", "fantasy", "overlay"]
+}
