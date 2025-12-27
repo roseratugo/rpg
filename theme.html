@@ -167,7 +167,7 @@
             const artist = document.getElementById('artist');
 
             function updateTrack(data) {
-                if (data.isPlaying && data.title) {
+                if (data.title) {
                     title.textContent = data.title;
                     artist.textContent = data.artist || 'Unknown Artist';
                     if (data.artwork) {
@@ -175,9 +175,6 @@
                     }
                     container.classList.remove('hidden');
                     container.classList.add('visible');
-                } else {
-                    container.classList.remove('visible');
-                    container.classList.add('hidden');
                 }
             }
 
